@@ -3,6 +3,15 @@ import joblib
 import numpy as np
 import matplotlib.pyplot as plt
 from time import sleep
+import warnings
+
+# =========================
+# 🌟 Page Config (must be first)
+# =========================
+st.set_page_config(page_title="Sentiment & Star Rating App", page_icon="⭐", layout="centered")
+
+# Suppress sklearn version mismatch warnings
+warnings.filterwarnings("ignore", category=UserWarning)
 
 # =========================
 # 🎯 Load Model
@@ -12,11 +21,6 @@ def load_model():
     return joblib.load("sentiment_star_model.pkl")
 
 model = load_model()
-
-# =========================
-# 🌟 Page Config
-# =========================
-st.set_page_config(page_title="Sentiment & Star Rating App", page_icon="⭐", layout="centered")
 
 # =========================
 # 💅 Custom CSS for Styling
@@ -37,7 +41,11 @@ st.markdown("""
         }
         .stButton>button:hover { transform: scale(1.05); box-shadow: 0px 0px 25px rgba(102, 153, 255, 0.8); }
         .sparkle { animation: sparkle 1.2s infinite; }
-        @keyframes sparkle { 0% { opacity: 1; text-shadow: 0 0 5px #fff; } 50% { opacity: 0.5; text-shadow: 0 0 15px gold; } 100% { opacity: 1; text-shadow: 0 0 5px #fff; } }
+        @keyframes sparkle { 
+            0% { opacity: 1; text-shadow: 0 0 5px #fff; } 
+            50% { opacity: 0.5; text-shadow: 0 0 15px gold; } 
+            100% { opacity: 1; text-shadow: 0 0 5px #fff; } 
+        }
     </style>
 """, unsafe_allow_html=True)
 
@@ -68,23 +76,19 @@ if analyze:
         with st.spinner("Analyzing your review... ✨"):
             sleep(1.5)
             
-            # Use probabilities for more reliable prediction
+            # Use model probabilities for smoother prediction
             probabilities = model.predict_proba([user_input])[0]
-            pos_prob = probabilities[1]  # Assuming Positive is label 1
-            neg_prob = probabilities[0]  # Negative label 0
+            pos_prob = probabilities[1]  # Assuming label 1 = Positive
+            neg_prob = probabilities[0]  # Assuming label 0 = Negative
 
-            # Set threshold for Positive
-            threshold = 0.5
-            if pos_prob >= threshold:
-                sentiment_label = "Positive 😄"
-                stars = int(round(pos_prob * 5))
-            else:
-                sentiment_label = "Negative 😞"
-                stars = int(round(neg_prob * 5))
-
-            stars = max(1, min(stars, 5))  # Clamp between 1 and 5
-            stars_display = "⭐" * stars
+            # Classify sentiment
+            sentiment_label = "Positive 😄" if pos_prob >= 0.5 else "Negative 😞"
             confidence = max(pos_prob, neg_prob)
+
+            # Dynamic star rating based on confidence
+            stars = int(round(confidence * 5))
+            stars = max(1, min(stars, 5))
+            stars_display = "⭐" * stars
 
         # =========================
         # 🧠 Display Result
