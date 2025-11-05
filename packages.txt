@@ -1,0 +1,6 @@
+# packages.txt
+python3-dev
+build-essential
+libatlas-base-dev
+liblapack-dev
+gfortran
